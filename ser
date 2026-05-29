@@ -1,0 +1,169 @@
+# WINDOWS SERVER EXAM CHEAT SHEET
+
+## 1. DNS DELEGATION
+
+### Root DNS
+
+1. Create Root Zone (`.`)
+2. Right Click Root Zone → New Delegation
+3. Delegate:
+
+   * `com` → COM Server IP
+   * `in` → IN Server IP
+
+### COM Server
+
+1. Create Primary Zone: `com`
+2. Create A Record:
+
+   * `www` → COM Server IP
+
+### IN Server
+
+1. Create Primary Zone: `in`
+2. Create A Record:
+
+   * `www` → IN Server IP
+
+### Test
+
+```cmd
+nslookup www.in
+nslookup www.com
+ping www.in
+ping www.com
+```
+
+---
+
+## 2. DHCP SERVER
+
+### Install
+
+Server Manager → Add Roles → DHCP Server
+
+### Configure
+
+Notification Flag → Complete DHCP Configuration
+
+### Create Scope
+
+```text
+Name: LabScope
+Start IP: 192.168.1.100
+End IP: 192.168.1.200
+Mask: 255.255.255.0
+Gateway: 192.168.1.1
+DNS: DC IP
+```
+
+Activate Scope
+
+### Test
+
+```cmd
+ipconfig /release
+ipconfig /renew
+ipconfig /all
+```
+
+---
+
+## 3. DHCP USER CLASS
+
+### Create User Class
+
+DHCP → IPv4 → Define User Classes
+
+```text
+Class Name: Student
+ID: Student
+```
+
+### Create Policy
+
+Scope → Policies → New Policy
+
+```text
+Name: StudentPolicy
+Condition:
+User Class = Student
+```
+
+### Client Command
+
+```cmd
+ipconfig /setclassid "Ethernet" Student
+ipconfig /renew
+```
+
+---
+
+## 4. DHCP FAILOVER
+
+### Requirement
+
+```text
+DHCP1 (DC)
+DHCP2 (Server2)
+Client
+```
+
+### Server2
+
+1. Join Domain
+2. Install DHCP
+3. Complete DHCP Configuration
+
+### Configure Failover
+
+On DHCP1:
+
+```text
+IPv4
+→ Right Click Scope
+→ Configure Failover
+→ Add Server2
+→ Load Balance
+→ Finish
+```
+
+### Test
+
+Stop DHCP Service on DHCP1
+
+```cmd
+ipconfig /release
+ipconfig /renew
+```
+
+Client should still get IP.
+
+---
+
+# IMPORTANT COMMANDS
+
+```cmd
+ipconfig /release
+ipconfig /renew
+ipconfig /all
+ipconfig /setclassid "Ethernet" Student
+nslookup www.com
+nslookup www.in
+ping www.com
+ping www.in
+```
+
+# VIVA DEFINITIONS
+
+DNS Delegation:
+Parent DNS delegates authority to another DNS server.
+
+DHCP:
+Automatically assigns IP addresses.
+
+DHCP User Class:
+Groups clients and applies different DHCP policies.
+
+DHCP Failover:
+Two DHCP servers share lease information for redundancy.
